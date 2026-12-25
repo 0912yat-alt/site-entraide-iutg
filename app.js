@@ -45,25 +45,20 @@ function navBar() {
 
 function route() {
   if (!S.u) return location.hash && location.hash !== "#accueil" ? authView() : landing();
-  const st = S.admin ? "authorized" : S.p?.status;
-  if (st === "authorized") {
-    if (!S.admin && !S.p.year) return yearForm();
-    if (!wf.has()) return welcome();
-    const [h, a] = location.hash.slice(1).split("/");
-    if (h === "profil") return profil();
-    if (h === "admin" && S.admin) return admin();
-    if (h === "annee") return yearPage(Number(a));
-    if (h === "poser") return ask(a);
-    if (h === "ressources") return resPage();
-    if (h === "notifications") return notifs();
-    if (h === "reviser") return reviser();
-    if (h === "fiche" && a) return fiche(a);
-    if (h === "q" && a) return detail(a);
-    return home();
-  }
-  if (st === "refused") return wait("Ton inscription n'a pas été acceptée. Contacte l'administration.");
-  if (st === "pending") return wait("Ton compte est en attente de validation par l'administration de l'IUT de Gestion. Tu pourras accéder au site dès qu'il sera validé.", true);
-  completeProfile();
+  if (!S.admin && !S.p) return completeProfile();
+  if (!S.admin && !S.p.year) return yearForm();
+  if (!wf.has()) return welcome();
+  const [h, a] = location.hash.slice(1).split("/");
+  if (h === "profil") return profil();
+  if (h === "admin" && S.admin) return admin();
+  if (h === "annee") return yearPage(Number(a));
+  if (h === "poser") return ask(a);
+  if (h === "ressources") return resPage();
+  if (h === "notifications") return notifs();
+  if (h === "reviser") return reviser();
+  if (h === "fiche" && a) return fiche(a);
+  if (h === "q" && a) return detail(a);
+  return home();
 }
 
 onAuthStateChanged(auth, async (u) => {
@@ -86,13 +81,13 @@ addEventListener("hashchange", route);
 function landing() {
   show(`<div class="land-hero"><div class="land-logos"><span class="badge"><img src="logo-iutg.png" alt="IUT de Gestion"></span><span class="badge"><img src="logo-ul.png" alt="Université de Lomé"></span></div>
 <h1>L'entraide entre étudiants<br>de l'IUT de Gestion</h1>
-<p class="land-sub">Poser une question, partager un document, réviser avec des fiches préparées pour toi, dans un espace réservé aux étudiants de l'Université de Lomé.</p>
+<p class="land-sub">Poser une question, partager un document, réviser avec des fiches générées pour toi — dans un espace réservé aux étudiants de l'Université de Lomé.</p>
 <div class="row land-cta"><button id="l-up">Créer un compte</button><button class="alt" id="l-in">Se connecter</button></div></div>
 <div class="card land-c"><div class="land-f"><div><span>❓</span><h3>Poser une question</h3><p>Bloqué sur un exercice ou un cours ? Demande, un autre étudiant t'aide.</p></div>
-<div><span>📚</span><h3>Partager des ressources</h3><p>Annales, résumés, liens utiles, classés par année et par matière.</p></div>
+<div><span>📚</span><h3>Partager des ressources</h3><p>Annales, résumés, liens utiles — classés par année et par matière.</p></div>
 <div><span>✨</span><h3>Réviser autrement</h3><p>Colle ton cours, obtiens une fiche de révision et un quiz pour t'entraîner.</p></div></div></div>
 <div class="card land-c"><h3>Comment ça marche</h3>
-<p><b>1.</b> Tu t'inscris avec ton adresse e-mail.<br><b>2.</b> L'administration vérifie ton inscription (sous 24 h ouvrées en général).<br><b>3.</b> Tu accèdes à tout le site et tu participes.</p></div>
+<p><b>1.</b> Tu t'inscris avec ton adresse e-mail.<br><b>2.</b> Tu complètes ton profil.<br><b>3.</b> Tu accèdes à tout le site et tu participes.</p></div>
 <div class="land-foot">Gratuit · Réservé aux étudiants de l'Université de Lomé · Espace modéré<br>Université de Lomé — IUT de Gestion</div>`);
   $("#l-up").onclick = () => authView("up");
   $("#l-in").onclick = () => authView();
@@ -137,7 +132,7 @@ ${reg ? "" : '<p><a href="#" id="fg">Mot de passe oublié ?</a></p>'}</div>`);
       busy = true;
       const c = await createUserWithEmailAndPassword(auth, e, p), id = c.user.uid;
       const nom = cap($("#n").value), pr = cap($("#pr").value), displayName = `${pr} ${nom[0]}.`;
-      await setDoc(doc(db, "users", id), { nom, prenom: pr, email: c.user.email, displayName, status: "pending", certifieEtudiant: true, certifieLe: serverTimestamp(), creeLe: serverTimestamp() });
+      await setDoc(doc(db, "users", id), { nom, prenom: pr, email: c.user.email, displayName, status: "authorized", certifieEtudiant: true, certifieLe: serverTimestamp(), creeLe: serverTimestamp() });
       await setDoc(doc(db, "publicProfiles", id), { displayName, nomLower: displayName.toLowerCase() });
       busy = false; S.u = c.user; await load(); route();
     } catch (x) {
@@ -175,7 +170,7 @@ function completeProfile() {
     $("#go").disabled = true;
     const id = S.u.uid, nom = cap($("#n").value), pr = cap($("#pr").value), displayName = `${pr} ${nom[0]}.`;
     try {
-      await setDoc(doc(db, "users", id), { nom, prenom: pr, email: S.u.email, displayName, status: "pending", certifieEtudiant: true, certifieLe: serverTimestamp(), creeLe: serverTimestamp() });
+      await setDoc(doc(db, "users", id), { nom, prenom: pr, email: S.u.email, displayName, status: "authorized", certifieEtudiant: true, certifieLe: serverTimestamp(), creeLe: serverTimestamp() });
       await setDoc(doc(db, "publicProfiles", id), { displayName, nomLower: displayName.toLowerCase() });
       await load(); route();
     } catch (x) { say(msg(x)); $("#go").disabled = false; }
@@ -535,7 +530,7 @@ async function pdfText(file) {
 }
 
 async function reviser() {
-  show(`<div class="card"><h2>Réviser</h2><p>Colle ton cours ou choisis un PDF contenant du texte : ta fiche de révision et tes questions sont préparées pour toi. Tes fiches restent privées.</p><textarea id="tx" placeholder="Colle ici le texte de ton cours" maxlength="16000"></textarea><input id="pf" type="file" accept="application/pdf"><p id="m"></p><button id="gen">Générer ma fiche</button><p><small>N'envoie aucune information personnelle. Les fiches sont générées automatiquement et peuvent contenir des erreurs : vérifie avec ton cours.</small></p></div><div class="card"><h2>Mes fiches</h2><div id="l">Chargement…</div></div>`, 1);
+  show(`<div class="card"><h2>Réviser</h2><p>Colle ton cours ou choisis un PDF contenant du texte : une IA prépare une fiche de révision et des questions. Tes fiches restent privées.</p><textarea id="tx" placeholder="Colle ici le texte de ton cours" maxlength="16000"></textarea><input id="pf" type="file" accept="application/pdf"><p id="m"></p><button id="gen">Générer ma fiche</button><p><small>N'envoie aucune information personnelle. Les fiches sont générées par une IA et peuvent contenir des erreurs : vérifie avec ton cours.</small></p></div><div class="card"><h2>Mes fiches</h2><div id="l">Chargement…</div></div>`, 1);
   navBar();
   $("#pf").onchange = async () => {
     say("Lecture du PDF…", 1);
