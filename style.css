@@ -50,3 +50,17 @@ body.w main{padding:12px 14px}
 .bar{background:#eee;border-radius:6px;height:8px;margin-bottom:6px}
 .bar div{background:#1F1F1F;height:8px;border-radius:6px}
 h3{margin:14px 0 6px}
+/* Landing publique */
+.land-hero{padding:26px 16px 20px;text-align:center;color:#fff;background:linear-gradient(rgba(20,18,8,.62),rgba(20,18,8,.72)),url(fond-etudiants.jpg) center/cover no-repeat;border-radius:16px;margin-bottom:14px}
+.land-hero h1{font-size:24px;margin:12px 0 8px;line-height:1.25}
+.land-sub{color:#f2ede0;margin:0 auto 4px;max-width:420px}
+.land-cta{justify-content:center}
+.land-cta button{min-width:150px}
+.land-logos{display:flex;justify-content:center;gap:10px}
+.land-f{display:grid;gap:12px;text-align:left}
+.land-f>div{border-top:1px solid #eee;padding-top:10px}
+.land-f span{font-size:22px}
+.land-f h3{margin:4px 0}
+.land-f p{margin:0;font-size:15px}
+.land-foot{text-align:center;color:#4A4F57;font-size:13px;padding:8px 0 4px}
+@media(min-width:640px){.land-f{grid-template-columns:repeat(3,1fr)}.land-f>div{border-top:none;border-left:1px solid #eee;padding:0 12px}.land-f>div:first-child{border-left:none;padding-left:0}.land-hero h1{font-size:30px}}
