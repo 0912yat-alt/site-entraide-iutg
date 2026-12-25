@@ -86,10 +86,10 @@ addEventListener("hashchange", route);
 function landing() {
   show(`<div class="land-hero"><div class="land-logos"><span class="badge"><img src="logo-iutg.png" alt="IUT de Gestion"></span><span class="badge"><img src="logo-ul.png" alt="Université de Lomé"></span></div>
 <h1>L'entraide entre étudiants<br>de l'IUT de Gestion</h1>
-<p class="land-sub">Poser une question, partager un document, réviser avec des fiches générées pour toi — dans un espace réservé aux étudiants de l'Université de Lomé.</p>
+<p class="land-sub">Poser une question, partager un document, réviser avec des fiches préparées pour toi, dans un espace réservé aux étudiants de l'Université de Lomé.</p>
 <div class="row land-cta"><button id="l-up">Créer un compte</button><button class="alt" id="l-in">Se connecter</button></div></div>
 <div class="card land-c"><div class="land-f"><div><span>❓</span><h3>Poser une question</h3><p>Bloqué sur un exercice ou un cours ? Demande, un autre étudiant t'aide.</p></div>
-<div><span>📚</span><h3>Partager des ressources</h3><p>Annales, résumés, liens utiles — classés par année et par matière.</p></div>
+<div><span>📚</span><h3>Partager des ressources</h3><p>Annales, résumés, liens utiles, classés par année et par matière.</p></div>
 <div><span>✨</span><h3>Réviser autrement</h3><p>Colle ton cours, obtiens une fiche de révision et un quiz pour t'entraîner.</p></div></div></div>
 <div class="card land-c"><h3>Comment ça marche</h3>
 <p><b>1.</b> Tu t'inscris avec ton adresse e-mail.<br><b>2.</b> L'administration vérifie ton inscription (sous 24 h ouvrées en général).<br><b>3.</b> Tu accèdes à tout le site et tu participes.</p></div>
@@ -535,7 +535,7 @@ async function pdfText(file) {
 }
 
 async function reviser() {
-  show(`<div class="card"><h2>Réviser</h2><p>Colle ton cours ou choisis un PDF contenant du texte : une IA prépare une fiche de révision et des questions. Tes fiches restent privées.</p><textarea id="tx" placeholder="Colle ici le texte de ton cours" maxlength="16000"></textarea><input id="pf" type="file" accept="application/pdf"><p id="m"></p><button id="gen">Générer ma fiche</button><p><small>N'envoie aucune information personnelle. Les fiches sont générées par une IA et peuvent contenir des erreurs : vérifie avec ton cours.</small></p></div><div class="card"><h2>Mes fiches</h2><div id="l">Chargement…</div></div>`, 1);
+  show(`<div class="card"><h2>Réviser</h2><p>Colle ton cours ou choisis un PDF contenant du texte : ta fiche de révision et tes questions sont préparées pour toi. Tes fiches restent privées.</p><textarea id="tx" placeholder="Colle ici le texte de ton cours" maxlength="16000"></textarea><input id="pf" type="file" accept="application/pdf"><p id="m"></p><button id="gen">Générer ma fiche</button><p><small>N'envoie aucune information personnelle. Les fiches sont générées automatiquement et peuvent contenir des erreurs : vérifie avec ton cours.</small></p></div><div class="card"><h2>Mes fiches</h2><div id="l">Chargement…</div></div>`, 1);
   navBar();
   $("#pf").onchange = async () => {
     say("Lecture du PDF…", 1);
